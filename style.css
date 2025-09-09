@@ -1,0 +1,114 @@
+/* Alapstílus */
+.length-tooltip {
+  background-color: rgba(0,0,0,0.7);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f7f9fc;
+  color: #333;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 10px 15px;
+  background-color: #3aafa9;
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  user-select: none;
+}
+
+header h1 {
+  flex-grow: 1;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin: 0;
+  text-align: center;
+  color: white;
+}
+
+.back-button {
+  background-color: white;
+  color: #3aafa9;
+  border: none;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 3px 6px rgba(58,175,169,0.5);
+  font-size: 1rem;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+}
+
+.back-button:hover {
+  background-color: #2b7a78;
+  color: white;
+  transform: scale(1.05);
+}
+main {
+  padding: 1rem;
+}
+
+/* Vezérlőelem (dropdown) */
+.controls {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+label {
+  font-weight: 600;
+}
+
+#citySelector {
+  padding: 6px 10px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+/* Térkép */
+#map {
+  height: 600px;
+  width: 100%;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Legenda */
+#legend {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  z-index: 999;
+}
+
+#legend img {
+  max-width: 180px;
+  height: auto;
+}
+
+/* Footer */
+footer {
+  position: relative;
+}

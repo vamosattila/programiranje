@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Szerbia környezeti térképe</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+
+  <link href="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css" rel="stylesheet"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    .lang-selector {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1000;
+    }
+
+    .lang-selector select {
+      padding: 0.4rem 0.8rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: bold;
+    }
+
+    /* Leaflet Measure pozíció - jobb középen */
+    .leaflet-control-measure {
+      top: 50% !important;
+      right: 10px !important;
+      transform: translateY(-50%) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- nyelv valaszto-->
+  <div class="lang-selector">
+    <select id="languageSwitcher">
+      <option value="hu">Magyar</option>
+      <option value="sr">Srpski</option>
+    </select>
+  </div>
+
+  <!--  Fejléc -->
+  <header>
+    <button id="backBtn" class="back-button">← Vissza</button>
+    <h1 id="page-title">Szerbia környezeti térképe</h1>
+  </header>
+
+  <main>
+    <div class="controls">
+      <label for="citySelector" id="city-label">Válassz várost:</label>
+      <select id="citySelector">
+        <option value="">-- Válassz várost --</option>
+        <option value="all">Összes</option>
+        <option value="Subotica">Subotica</option>
+        <option value="Zrenjanin">Zrenjanin</option>
+        <option value="Kikinda">Kikinda</option>
+        <option value="Čačak">Čačak</option>
+        <option value="Niš">Niš</option>
+        <option value="Prokuplje">Prokuplje</option>
+        <option value="Kraljevo">Kraljevo</option>
+        <option value="Kragujevac">Kragujevac</option>
+        <option value="Zajecar">Zaječar</option>
+        <option value="Trstenik">Trstenik</option>
+        <option value="Svilajnac">Svilajnac</option>
+        <option value="Sombor">Sombor</option>
+        <option value="Smederevo">Smederevo</option>
+        <option value="Požarevac">Požarevac</option>
+        <option value="Kruševac">Kruševac</option>
+        <option value="Obrenovac">Obrenovac</option>
+        <option value="Lazarevac">Lazarevac</option>
+        <option value="Užice">Užice</option>
+        <option value="Vladicin Han">Vladicin Han</option>
+        <option value="Surdulica">Surdulica</option>
+        <option value="Prahovo">Prahovo</option>
+        <option value="Loznica">Loznica</option>
+        <option value="Šabac">Šabac</option>
+        <option value="Bor">Bor</option>
+      </select>
+    </div>
+
+    <div id="map" style="height: 600px;"></div>
+  </main>
+
+  <footer>
+    <div id="legend">
+      <img src="http://localhost:8081/geoserver/projekt/wms?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&LAYER=projekt:RasterReclass" alt="Legenda">
+    </div>
+  </footer>
+
+  <script>
+    //  Magyar és szerb szövegek
+    const translations = {
+      hu: {
+        title: "Szerbia környezeti térképe",
+        back: "← Vissza",
+        selectCity: "Válassz várost:",
+        placeholder: "-- Válassz várost --",
+        all: "Összes"
+      },
+      sr: {
+        title: "Ekološka mapa Srbije",
+        back: "← Nazad",
+        selectCity: "Izaberi grad:",
+        placeholder: "-- Izaberi grad --",
+        all: "Svi"
+      }
+    };
+
+    //  Nyelv kiolvasása az URL-ből
+    function getLangFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("lang") || "hu";
+    }
+
+    let currentLang = getLangFromUrl(); // ← ez adja vissza pl. "sr"
+
+    //  Alkalmazza a szövegeket
+    function applyTranslations(lang) {
+      const t = translations[lang];
+      document.getElementById("page-title").textContent = t.title;
+      document.getElementById("backBtn").textContent = t.back;
+      document.getElementById("city-label").textContent = t.selectCity;
+
+      const selector = document.getElementById("citySelector");
+      selector.options[0].text = t.placeholder;
+      selector.options[1].text = t.all;
+
+      document.getElementById("languageSwitcher").value = lang;
+      document.documentElement.lang = lang;
+    }
+
+    // Nyelvváltás esemény
+    document.getElementById("languageSwitcher").addEventListener("change", function () {
+      currentLang = this.value;
+      applyTranslations(currentLang);
+
+      // Frissítjük az URL-t, hogy a nyelv megmaradjon
+      const url = new URL(window.location);
+      url.searchParams.set('lang', currentLang);
+      window.history.replaceState({}, '', url);
+    });
+
+    // Vissza gomb viszi vissza az előző oldalra a nyelvvel együtt
+    document.getElementById("backBtn").addEventListener("click", () => {
+      window.location.href = `index.html?lang=${currentLang}`;
+    });
+
+    // Első betöltéskor alkalmazzuk a nyelvet
+    applyTranslations(currentLang);
+  </script>
+
+
+  <!-- Map inicializáció és mérőeszköz -->
+  <script src="map.js"></script>
+
+  <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Szerbia környezeti térképe – Bemutató</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    #bg-video {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      filter: brightness(0.5) contrast(1.2);
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 24px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 0 40px rgba(0,0,0,0.7);
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      letter-spacing: 1.1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+
+    p {
+      font-weight: 400;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+    }
+
+    .btn {
+      background: #3aafa9;
+      color: white;
+      font-weight: 700;
+      padding: 0.9rem 2.5rem;
+      font-size: 1.15rem;
+      border-radius: 50px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+      box-shadow: 0 5px 15px rgba(58,175,169,0.6);
+    }
+    .btn:hover {
+      background-color: #2b7a78;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(43,122,120,0.8);
+    }
+
+    .lang-selector {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+    }
+
+    .lang-selector select {
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      background-color: rgba(255, 255, 255, 0.8);
+      color: #333;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .container { max-width: 90%; }
+      h1 { font-size: 2rem; }
+      p { font-size: 1rem; }
+      .btn { padding: 0.75rem 2rem; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Háttér videó -->
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="hatter.mp4" type="video/mp4" />
+  </video>
+
+  <!-- Nyelvválasztó -->
+  <div class="lang-selector">
+    <select id="languageSwitcher">
+      <option value="hu">Magyar</option>
+      <option value="sr">Srpski</option>
+    </select>
+  </div>
+
+  <!-- Tartalom -->
+  <div class="container" role="main" aria-label="Bemutató a Szerbia környezeti térképhez">
+    <h1 id="title">Szerbia környezeti térképe</h1>
+    <p id="description">
+      Interaktív térkép, amely összehasonlítja Szerbia legszennyezettebb ipari pontjait a felszínborítottsági (land cover) adatokkal és a védett területekkel.<br>
+      Segít átlátni, milyen természeti értékek vannak veszélyben.
+    </p>
+    <a href="#" class="btn" id="startButton">Térkép megnyitása 🔍</a>
+  </div>
+
+  <script>
+    const translations = {
+      hu: {
+        title: "Szerbia környezeti térképe",
+        description: `Interaktív térkép, amely összehasonlítja Szerbia legszennyezettebb ipari pontjait a felszínborítottsági (land cover) adatokkal és a védett területekkel.<br>Segít átlátni, milyen természeti értékek vannak veszélyben.`,
+        button: "Térkép megnyitása 🔍"
+      },
+      sr: {
+        title: "Ekološka mapa Srbije",
+        description: `Interaktivna mapa koja upoređuje najzagađenije industrijske tačke u Srbiji sa podacima o pokrivenosti zemljišta i zaštićenim područjima.<br>Pomaže u sagledavanju prirodnih vrednosti koje su ugrožene.`,
+        button: "Otvori mapu 🔍"
+      }
+    };
+
+    // Kiolvassuk az URL-ből a nyelvet (ha visszalépéskor benne van)
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentLang = urlParams.get("lang") || "hu";
+
+    // Beállítjuk a választott nyelvet a legördülőben
+    const langSelect = document.getElementById("languageSwitcher");
+    langSelect.value = currentLang;
+
+    // Szövegek frissítése
+    function applyTranslation(lang) {
+      const t = translations[lang];
+      document.getElementById("title").innerHTML = t.title;
+      document.getElementById("description").innerHTML = t.description;
+      document.getElementById("startButton").innerHTML = t.button;
+      document.documentElement.lang = lang;
+    }
+
+    // Alkalmazzuk induláskor
+    applyTranslation(currentLang);
+
+    // Nyelvváltás esemény
+    langSelect.addEventListener("change", function () {
+      const newLang = this.value;
+      applyTranslation(newLang);
+
+      // Frissítjük az URL-t is, hogy megmaradjon
+      const url = new URL(window.location);
+      url.searchParams.set("lang", newLang);
+      window.history.replaceState({}, '', url);
+    });
+
+    // Gomb kattintáskor továbbvisszük a nyelvet
+    document.getElementById("startButton").addEventListener("click", function (e) {
+      e.preventDefault();
+      const selectedLang = langSelect.value;
+      window.location.href = `map.html?lang=${selectedLang}`;
+    });
+  </script>
+</body>
+</html>
